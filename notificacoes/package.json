@@ -1,0 +1,10 @@
+{
+  "name": "entre-nos-notificacoes",
+  "private": true,
+  "type": "module",
+  "description": "Envia as notificações da app Entre nós (eventos, turnos, resumo do dia e compras).",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
