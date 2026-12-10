@@ -1,0 +1,30 @@
+# Envia as notificações da app Entre nós de 10 em 10 minutos.
+# Grátis num repositório público do GitHub. Precisa do segredo FIREBASE_SERVICE_ACCOUNT.
+name: Notificações (Entre nós)
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  notificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: notificacoes
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: notificacoes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar
+        run: npm install --omit=dev --no-audit --no-fund
+      - name: Enviar notificações
+        run: node notificar.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
