@@ -66,10 +66,7 @@ def num(v):
 def ler_boletim(dados_xlsx, nome_ficheiro=''):
     import openpyxl
     wb = openpyxl.load_workbook(io.BytesIO(dados_xlsx), data_only=True, read_only=True)
-    precos, data = {}, None
-    m = re.search(r'(20\d\d-\d\d-\d\d)', nome_ficheiro)
-    if m:
-        data = m.group(1)
+    precos, datas = {}, []
     for ws in wb.worksheets:
         linhas = [list(r) for r in ws.iter_rows(values_only=True)]
         c95 = cgo = None
@@ -80,8 +77,12 @@ def ler_boletim(dados_xlsx, nome_ficheiro=''):
                     c95 = j
                 if cgo is None and ('gas oil automobile' in t or 'automotive gas oil' in t or t.strip() in ('diesel', 'gasoil')):
                     cgo = j
-                if data is None and isinstance(v, (dt.date, dt.datetime)):
-                    data = v.strftime('%Y-%m-%d')
+                if isinstance(v, (dt.date, dt.datetime)) and 2020 <= v.year <= 2100:
+                    datas.append(v.strftime('%Y-%m-%d'))
+                elif isinstance(v, str):
+                    for a, b, c in re.findall(r'\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b', v):
+                        datas.append(f'{c}-{int(b):02d}-{int(a):02d}')
+                    datas += re.findall(r'\b(20\d\d-\d\d-\d\d)\b', v)
             if c95 is not None and cgo is not None:
                 break
         if c95 is None or cgo is None:
@@ -101,6 +102,13 @@ def ler_boletim(dados_xlsx, nome_ficheiro=''):
             break
     if len(precos) < 20:
         raise RuntimeError(f'só {len(precos)} países lidos do boletim')
+    hoje = dt.date.today().isoformat()
+    datas = [d for d in datas if d <= hoje]
+    if datas:
+        data = max(datas)
+    else:  # sem data na folha: semana do boletim (segunda-feira anterior)
+        h = dt.date.today()
+        data = (h - dt.timedelta(days=h.weekday() + (7 if h.weekday() < 3 else 0))).isoformat()
     return precos, data
 
 
@@ -113,12 +121,23 @@ def ler_imt():
         ano = int(m.group(1))
     tot = {}
     atual = None
-    for linha in re.findall(r'<tr[^>]*>(.*?)</tr>', pag, re.S | re.I):
+    blocos = re.split(r'(?i)(<h\d[^>]*>.*?</h\d>|<strong>\s*A\s?\d+[^<]{0,80}</strong>|<p[^>]*>\s*A\s?\d+\s*[.\-–][^<]{0,80}</p>)', pag)
+    linhas = []
+    for b in blocos:
+        mt = re.search(r'>\s*A\s?(\d+)\s*[.\-–/ ]', b) if b.startswith('<') and not b.lower().startswith('<tr') and len(b) < 300 else None
+        if mt:
+            linhas.append(('TIT', 'A' + mt.group(1)))
+            continue
+        linhas += [('TR', l) for l in re.findall(r'<tr[^>]*>(.*?)</tr>', b, re.S | re.I)]
+    for tipo, linha in linhas:
+        if tipo == 'TIT':
+            atual = linha
+            continue
         cel = [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', c))).strip() for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', linha, re.S | re.I)]
         if not cel:
             continue
         for c in cel[:2]:
-            mm = re.match(r'^A\s?(\d+)(?:\s*/\s*IC\s?\d+)?$', c)
+            mm = re.match(r'^A\s?(\d+)(?:\s*/\s*I[CP]\s?\d+)?$', c)
             if mm:
                 atual = 'A' + mm.group(1)
         if not atual:
