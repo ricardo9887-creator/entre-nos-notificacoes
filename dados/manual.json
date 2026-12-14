@@ -1,0 +1,16 @@
+{
+  "_nota": "Valores mantidos à mão (mudam no máximo uma vez por ano). O ficheiro viagens.json é gerado automaticamente.",
+  "vinhetas": {
+    "AT": [12.80, "vinheta de 10 dias"],
+    "CH": [43, "vinheta anual (40 CHF)"],
+    "SI": [17.50, "vinheta de 7 dias"],
+    "CZ": [11.60, "vinheta de 10 dias (290 CZK)"],
+    "SK": [12, "vinheta de 10 dias"],
+    "HU": [17, "vinheta de 10 dias"],
+    "RO": [3.5, "vinheta de 7 dias"],
+    "BG": [8, "vinheta semanal"]
+  },
+  "portagem_km": {"FR": 0.10, "IT": 0.075, "ES": 0.10, "HR": 0.08, "GR": 0.07, "PL": 0.06, "RS": 0.05, "MK": 0.04, "NO": 0.10, "IE": 0.05, "BA": 0.04, "ME": 0.05, "AL": 0.03},
+  "pt_gratis": ["A22", "A23", "A24", "A25", "A13-1"],
+  "combustivel_fora_ue": {"CH": [1.95, 2.00], "LI": [1.95, 2.00], "NO": [2.05, 2.00], "GB": [1.68, 1.76], "AD": [1.45, 1.42], "MC": [1.96, 2.01], "SM": [1.85, 2.10], "RS": [1.62, 1.70], "BA": [1.45, 1.45], "ME": [1.55, 1.52], "MK": [1.35, 1.33], "AL": [1.80, 1.78]}
+}
